@@ -232,7 +232,18 @@ class PLElement {
         if ( !body ) body = this.element.outerHTML;
         else if ( body instanceof Node ) body = body.outerHTML;
         return await this.#processRequest( this.req('PUT', { body }) );
-    }    
+    }
+
+    async GET() {
+        const response = await this.#processRequest( this.req('GET') );
+        if ( response.ok ) {
+            const responseText = await response.text();
+            const newElement = htmlToNode( responseText );
+            return newElement;
+        } else {
+            throw new Response( responseText, response );
+        }
+    }
 }
 
 
