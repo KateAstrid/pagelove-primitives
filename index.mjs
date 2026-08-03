@@ -128,7 +128,13 @@ async function OPTIONS( aPLDocument ) {
         const parts = await message.parts;
         for ( const part of parts ) {
             if ( part.headers['content-range'] ) {
-                const selector = part.headers['content-range'].split(/=/)[1];                
+                // `Content-Range` uses the HTTP `<unit> <value>` convention (e.g. `selector li`),
+                // whereas the `Range` request header uses `<unit>=<value>` (`selector=li`). Strip the
+                // leading `selector` unit and its separator (a space or "="), keeping the remainder
+                // verbatim so selectors containing spaces (`#questions li`) or "=" (`[itemprop=name]`)
+                // survive. The previous `.split('=')[1]` returned undefined for the space form the
+                // server actually sends, so no capabilities were ever wired up.
+                const selector = part.headers['content-range'].replace(/^\s*selector\s*[=\s]\s*/i, '').trim();                
                 const doc = await aPLDocument.document;
                 DOMSubscriber.subscribe( doc, selector, (node) => {
                     const anEvent = new CustomEvent('PLCapability', {

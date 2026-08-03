@@ -30,10 +30,12 @@ self.addEventListener('fetch', (event) => {
 function mockOptionsResponse() {
     const boundary = 'test-boundary-123';
     const parts = [
-        { 'content-range': 'selector=#test-crud',   'allow': 'GET, PUT, POST, DELETE' },
-        { 'content-range': 'selector=#test-delete',  'allow': 'DELETE' },
+        // The live server emits Content-Range in the HTTP `<unit> <value>` form (space separator),
+        // so exercise that here; keep one legacy `selector=` entry to prove both forms parse.
+        { 'content-range': 'selector #test-crud',    'allow': 'GET, PUT, POST, DELETE' },
+        { 'content-range': 'selector #test-delete',  'allow': 'DELETE' },
         { 'content-range': 'selector=#test-get',     'allow': 'GET' },
-        { 'content-range': 'selector=#test-post',    'allow': 'POST' },
+        { 'content-range': 'selector #test-post',    'allow': 'POST' },
     ];
 
     let body = '';
